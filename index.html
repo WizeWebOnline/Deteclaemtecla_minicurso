@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <!-- Configurações básicas do documento -->
+    <meta charset="UTF-8"> <!-- Define a codificação de caracteres -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Responsividade para dispositivos móveis -->
+    <title>De Tecla em Tecla</title> <!-- Título da página que aparece na aba do navegador -->
+    
+    <style>
+        /* 
+        VARIÁVEIS CSS (Custom Properties)
+        Estas variáveis permitem reutilizar cores em todo o código
+        Facilitam a manutenção - mudar uma cor aqui atualiza em todos os lugares
+        */
+        :root {
+            --primary-color: #dfe5e9;    /* Cor principal (textos, elementos principais) */
+            --secondary-color: #d7dbe6;  /* Cor secundária (destaques, botões) */
+            --accent-color: #a3aab9;     /* Cor de destaque (elementos em foco) */
+            --light-color: #0d67c0;      /* Cor clara (fundos) */
+            --text-color: #000000;          /* Cor do texto padrão */
+            --error-color: #ff7878;      /* Cor para mensagens de erro */
+            --success-color: #dfe219;    /* Cor para mensagens de sucesso */
+        }
+        
+        /* 
+        RESET BÁSICO
+        Remove margens e preenchimentos padrão de todos os elementos
+        Define box-sizing: border-box para facilitar dimensionamento
+        Aplica fonte padrão a todos os elementos
+        */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box; /* Inclui padding e border no cálculo de width/height */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Fonte padrão */
+        }
+        
+        /* 
+        ESTILOS DO CORPO DA PÁGINA
+        Define o fundo gradiente, cor do texto e layout flexível
+        */
+        body {
+            background: linear-gradient(135deg, #000000 0%, #000000 100%); /* Gradiente preto */
+            color: var(--text-color); /* Cor do texto usando variável CSS */
+            min-height: 100vh; /* Garante que o body ocupe pelo menos a altura da tela */
+            display: flex; /* Ativa Flexbox para layout */
+            flex-direction: column; /* Organiza elementos em coluna */
+        }
+        
+        /* 
+        CONTAINER PRINCIPAL
+        Organiza as duas seções (formulário e imagem) lado a lado
+        */
+        .container {
+            display: flex; /* Ativa Flexbox */
+            flex: 1; /* Ocupa todo o espaço disponível */
+            min-height: 100vh; /* Altura mínima de toda a tela */
+        }
+        
+        /* 
+        SEÇÃO ESQUERDA - FORMULÁRIO DE LOGIN
+        Ocupa 40% da largura, centraliza conteúdo vertical e horizontalmente
+        */
+        .left-section {
+            flex: 0 0 40%; /* Não cresce, não encolhe, largura fixa de 40% */
+            display: flex;
+            justify-content: center; /* Centraliza horizontalmente */
+            align-items: center; /* Centraliza verticalmente */
+            padding: 2rem; /* Espaçamento interno */
+            background-color: rgba(0, 0, 0, 0.95); /* Fundo preto semi-transparente */
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1); /* Sombra suave */
+        }
+        
+        /* 
+        SEÇÃO DIREITA - IMAGEM DO PROFESSOR
+        Ocupa 60% da largura, centraliza conteúdo, com overflow escondido
+        */
+        .right-section {
+            flex: 0 0 60%; /* Não cresce, não encolhe, largura fixa de 60% */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative; /* Permite posicionamento absoluto de elementos filhos */
+            overflow: hidden; /* Esconde qualquer conteúdo que ultrapasse os limites */
+        }
+        
+        /* 
+        FOTO DE PERFIL
+        Ocupa 90% da seção, mantém proporção com object-fit
+        Tem filtro de brilho e transição para efeito de hover
+        */
+        .profile-photo {
+            width: 90%;
+            height: 90%;
+            object-fit: cover; /* Ajusta a imagem para preencher o container mantendo proporção */
+            filter: brightness(0.9); /* Reduz ligeiramente o brilho */
+            transition: transform 0.5s ease; /* Transição suave para efeitos */
+        }
+        
+        /* 
+        EFEITO DE ZOOM NA IMAGEM AO PASSAR O MOUSE
+        Aplica escala de 1.02 (aumento de 2%) quando o mouse está sobre a seção direita
+        */
+        .right-section:hover .profile-photo {
+            transform: scale(1.02);
+        }
+        
+        /* 
+        SOBREPOSIÇÃO SOBRE A IMAGEM
+        Posicionada na parte inferior da imagem com gradiente e texto
+        */
+        .photo-overlay {
+            position: absolute; /* Posiciona em relação à .right-section */
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.7)); /* Gradiente transparente para preto */
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .photo-overlay h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .photo-overlay p {
+            font-size: 1rem;
+            opacity: 0.9; /* Leve transparência */
+        }
+        
+        /* 
+        CONTAINER DO FORMULÁRIO DE LOGIN
+        Estilização avançada com efeitos visuais e transições
+        */
+        .login-form-container {
+            width: 100%;
+            max-width: 400px; /* Largura máxima para não ficar muito largo em telas grandes */
+            background: rgba(15, 15, 15, 0.95); /* Fundo escuro semi-transparente */
+            backdrop-filter: blur(10px); /* Efeito de desfoque no fundo (suporte moderno) */
+            border-radius: 16px; /* Cantos arredondados */
+            box-shadow: 
+                0 8px 32px rgba(80, 78, 78, 0.979), /* Sombra externa */
+                0 0 0 1px rgba(255, 255, 255, 0.2); /* Borda sutil */
+            padding: 2.5rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Transição personalizada */
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 
+        BARRA SUPERIOR ANIMADA DO FORMULÁRIO
+        Aparece apenas no hover com efeito de deslizamento
+        */
+        .login-form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary-color), var(--accent-color)); /* Gradiente de cores */
+            transform: scaleX(0); /* Inicialmente invisível */
+            transform-origin: left; /* Animação começa da esquerda */
+            transition: transform 0.5s ease;
+        }
+        
+        /* 
+        EFEITOS NO FORMULÁRIO AO PASSAR O MOUSE
+        Eleva o formulário e aumenta a sombra
+        */
+        .login-form-container:hover {
+            transform: translateY(-8px); /* Move para cima */
+            box-shadow: 
+                0 15px 40px rgba(0, 0, 0, 0.15), /* Sombra mais pronunciada */
+                0 0 0 1px rgba(255, 255, 255, 0.3); /* Borda mais visível */
+        }
+        
+        /* 
+        MOSTRA A BARRA SUPERIOR AO PASSAR O MOUSE
+        */
+        .login-form-container:hover::before {
+            transform: scaleX(1); /* Expande a barra para a largura total */
+        }
+        
+        /* 
+        ESTILOS DO LOGOTIPO
+        */
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .logo h1 {
+            font-size: 2.0rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem; /* Espaço entre emoji e texto */
+        }
+        
+        /* 
+        EMOJI DO TECLADO
+        */
+        .emoji {
+            font-size: 2.0rem;
+            vertical-align: middle;
+            margin-right: 0.3rem;
+            font-family: 'Segoe UI Emoji', 'Noto Color Emoji', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Fontes compatíveis com emojis */
+        }
+        
+        /* 
+        TEXTO COM GRADIENTE
+        Aplica gradiente como cor de texto (funciona apenas em navegadores modernos)
+        */
+        .gradient-text {
+            font-size: 2.0rem;
+            background: linear-gradient(45deg, var(--secondary-color), var(--accent-color)); /* Gradiente diagonal */
+            -webkit-background-clip: text; /* Recorta o fundo para o formato do texto (Webkit) */
+            -webkit-text-fill-color: transparent; /* Torna o texto transparente (Webkit) */
+            background-clip: text; /* Recorta o fundo para o formato do texto (padrão) */
+            color: var(--primary-color); /* Fallback para navegadores antigos */
+        }
+        
+        .logo p {
+            color: rgb(240, 232, 232);
+            font-size: 1rem;
+        }
+        
+        .login-form h2 {
+            color: var(--primary-color);
+            margin-bottom: 1.0rem;
+            text-align: center;
+            font-weight: 800; /* Peso da fonte mais pesado */
+        }
+        
+        /* 
+        GRUPOS DE FORMULÁRIO
+        Cada campo (e-mail, senha) é um grupo com label, input e mensagem de erro
+        */
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative; /* Para posicionar mensagens de erro */
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+            font-weight: 500;
+            transition: color 0.3s; /* Transição suave para mudanças de cor */
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid rgba(225, 229, 233, 0.8);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s; /* Transição para todas as propriedades */
+            background-color: rgba(248, 249, 250, 0.8); /* Fundo semi-transparente */
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05); /* Sombra interna */
+        }
+        
+        /* 
+        CONTAINER DO CAMPO DE SENHA COM ÍCONE
+        */
+        .password-container {
+            position: relative;
+            width: 100%;
+        }
+        
+        .password-container input {
+            padding-right: 3rem; /* Espaço para o ícone do olho */
+        }
+        
+        /* 
+        ÍCONE DE MOSTRAR/OCULTAR SENHA
+        */
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-size: 1.2rem;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.3s;
+        }
+        
+        .toggle-password:hover {
+            color: var(--accent-color);
+        }
+        
+        /* 
+        ESTADO DE FOCO DOS CAMPOS DE ENTRADA
+        Melhora a acessibilidade e experiência do usuário
+        */
+        .form-group input:focus {
+            border-color: var(--secondary-color); /* Borda com cor secundária */
+            background-color: white; /* Fundo branco sólido */
+            outline: none; /* Remove contorno padrão do navegador */
+            box-shadow: 
+                0 0 0 3px rgba(52, 152, 219, 0.15), /* Sombra externa azul suave */
+                inset 0 2px 4px rgba(0, 0, 0, 0.05); /* Mantém sombra interna */
+            transform: translateY(-2px); /* Eleva ligeiramente o campo */
+        }
+        
+        /* 
+        ESTILOS PARA ESTADO DE ERRO
+        Aplica quando a validação falha
+        */
+        .form-group.error input {
+            border-color: var(--error-color); /* Borda vermelha */
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.15); /* Sombra vermelha suave */
+        }
+        
+        /* 
+        ESTILOS PARA ESTADO DE SUCESSO
+        Aplica quando a validação passa
+        */
+        .form-group.success input {
+            border-color: var(--success-color); /* Borda verde/amarela */
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.15); /* Sombra verde suave */
+        }
+        
+        /* 
+        MENSAGENS DE ERRO
+        Inicialmente ocultas, aparecem apenas quando necessário
+        */
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            display: none; /* Inicialmente oculto */
+        }
+        
+        /* 
+        MOSTRA MENSAGEM DE ERRO QUANDO O GRUPO TEM CLASSE 'error'
+        */
+        .form-group.error .error-message {
+            display: block;
+        }
+        
+        /* 
+        CHECKBOX "LEMBRAR-ME"
+        */
+        .remember-me {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            color: #fcfcfc;
+        }
+        
+        .remember-me input {
+            width: auto; /* Largura automática (não 100%) */
+            margin-right: 0.5rem;
+            accent-color: var(--secondary-color); /* Cor personalizada para o checkbox */
+        }
+        
+        /* 
+        BOTÃO DE LOGIN
+        Com gradiente, efeitos de hover e transições
+        */
+        .login-button {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(45deg, var(--secondary-color), var(--accent-color)); /* Gradiente */
+            color: rgb(0, 0, 0); /* Texto preto para contraste */
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600; /* Texto em negrito */
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3); /* Sombra azul */
+            position: relative;
+            overflow: hidden; /* Esconde o pseudo-elemento que ultrapassa os limites */
+        }
+        
+        /* 
+        EFEITO DE BRILHO QUE DESLIZA NO BOTÃO
+        Cria uma faixa brilhante que se move no hover
+        */
+        .login-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%; /* Inicia fora do botão à esquerda */
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        /* 
+        EFEITOS NO BOTÃO AO PASSAR O MOUSE
+        */
+        .login-button:hover {
+            transform: translateY(-3px); /* Eleva o botão */
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4); /* Aumenta a sombra */
+        }
+        
+        /* 
+        ANIMA O EFEITO DE BRILHO NO HOVER
+        */
+        .login-button:hover::before {
+            left: 100%; /* Move o brilho para fora à direita */
+        }
+        
+        /* 
+        EFEITO AO CLICAR NO BOTÃO
+        */
+        .login-button:active {
+            transform: translateY(0); /* Retorna à posição original */
+        }
+        
+        /* 
+        BOTÃO DESABILITADO
+        Durante o processo de login
+        */
+        .login-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed; /* Cursor indicando que não é clicável */
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* 
+        LINKS DO FORMULÁRIO (ESQUECI SENHA, CADASTRAR)
+        */
+        .form-links {
+            display: flex;
+            justify-content: space-between; /* Distribui espaço entre os links */
+            margin-top: 1.5rem;
+        }
+        
+        .form-links a {
+            color: var(--secondary-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+            position: relative;
+            padding-bottom: 2px; /* Espaço para a linha animada */
+        }
+        
+        /* 
+        LINHA ANIMADA SOB OS LINKS
+        */
+        .form-links a::after {
+            content: '';
+            position: absolute;
+            width: 0; /* Inicialmente invisível */
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: var(--secondary-color);
+            transition: width 0.3s; /* Animação de expansão */
+        }
+        
+        /* 
+        EXPANDE A LINHA AO PASSAR O MOUSE
+        */
+        .form-links a:hover::after {
+            width: 100%; /* Expande para a largura total do link */
+        }
+        
+        /* 
+        RODAPÉ (ATUALMENTE COMENTADO NO HTML)
+        */
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .footer-links {
+            margin-top: 0.5rem;
+        }
+        
+        .footer-links a {
+            color: white;
+            margin: 0 0.5rem;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: var(--secondary-color);
+        }
+        
+        /* 
+        =========================================================================
+        MEDIA QUERIES - RESPONSIVIDADE
+        =========================================================================
+        */
+        
+        /* 
+        TABLETS E TELAS MENORES (até 1024px)
+        Muda o layout para coluna em dispositivos menores
+        */
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column; /* Empilha as seções verticalmente */
+            }
+            
+            .left-section, .right-section {
+                flex: 1; /* Ambas ocupam espaço igual */
+                width: 100%; /* Largura total */
+            }
+            
+            .right-section {
+                height: 40vh; /* Altura de 40% da viewport */
+                order: -1; /* Coloca a imagem primeiro (acima do formulário) */
+            }
+            
+            .left-section {
+                padding: 1.5rem;
+                align-items: flex-start; /* Alinha ao topo */
+                padding-top: 2rem;
+            }
+            
+            .login-form-container {
+                padding: 2rem;
+                max-width: 100%; /* Ocupa toda a largura disponível */
+                margin: 0 auto; /* Centraliza */
+            }
+            
+            .logo h1 {
+                font-size: 1.8rem;
+            }
+            
+            .gradient-text {
+                font-size: 1.8rem;
+            }
+            
+            .emoji {
+                font-size: 1.8rem;
+            }
+            
+            .profile-photo {
+                width: 75%;
+                height: 100%;
+                object-position: center 30%; /* Foca na parte superior da imagem */
+            }
+        }
+        
+        /* 
+        DISPOSITIVOS MÓVEIS MÉDIOS (até 768px)
+        Ajustes adicionais para telas menores
+        */
+        @media (max-width: 768px) {
+            .login-form-container {
+                padding: 1.5rem;
+                border-radius: 12px;
+            }
+            
+            .logo h1 {
+                font-size: 1.6rem;
+                flex-direction: column; /* Empilha emoji e texto */
+                gap: 0.5rem;
+            }
+            
+            .gradient-text {
+                font-size: 1.6rem;
+            }
+            
+            .emoji {
+                font-size: 1.6rem;
+            }
+            
+            .form-group input {
+                padding: 1rem; /* Maior para facilitar toque em dispositivos móveis */
+                font-size: 16px; /* Evita zoom automático no iOS */
+            }
+            
+            .login-button {
+                padding: 1rem;
+                font-size: 1.1rem;
+            }
+            
+            .form-links {
+                flex-direction: column; /* Empilha os links verticalmente */
+                align-items: center;
+                gap: 0.8rem; /* Espaço entre links */
+            }
+            
+            .photo-overlay {
+                padding: 1rem;
+            }
+            
+            .photo-overlay h2 {
+                font-size: 1.5rem;
+            }
+            
+            .photo-overlay p {
+                font-size: 0.9rem;
+            }
+        }
+        
+        /* 
+        DISPOSITIVOS MÓVEIS PEQUENOS (até 480px)
+        Ajustes para telas muito pequenas
+        */
+        @media (max-width: 480px) {
+            .login-form-container {
+                padding: 1.2rem;
+                border-radius: 10px;
+            }
+            
+            .logo h1 {
+                font-size: 1.4rem;
+            }
+            
+            .gradient-text {
+                font-size: 1.4rem;
+            }
+            
+            .emoji {
+                font-size: 1.4rem;
+            }
+            
+            .logo p {
+                font-size: 0.9rem;
+            }
+            
+            .login-form h2 {
+                font-size: 1.3rem;
+            }
+            
+            .form-group {
+                margin-bottom: 1.2rem;
+            }
+            
+            .form-group label {
+                font-size: 0.95rem;
+            }
+            
+            .form-group input {
+                padding: 0.9rem;
+            }
+            
+            .login-button {
+                padding: 0.9rem;
+                font-size: 1rem;
+            }
+            
+            .remember-me {
+                margin-bottom: 1.2rem;
+            }
+            
+            .form-links a {
+                font-size: 0.85rem;
+                text-align: center;
+                width: 100%; /* Links ocupam toda a largura */
+            }
+            
+            .photo-overlay {
+                padding: 0.8rem;
+            }
+            
+            .photo-overlay h2 {
+                font-size: 1.3rem;
+            }
+            
+            .photo-overlay p {
+                font-size: 0.85rem;
+            }
+        }
+        
+        /* 
+        DISPOSITIVOS MUITO PEQUENOS (até 360px)
+        Ajustes finos para telas mínimas
+        */
+        @media (max-width: 360px) {
+            .login-form-container {
+                padding: 1rem;
+            }
+            
+            .logo h1 {
+                font-size: 1.2rem;
+            }
+            
+            .gradient-text {
+                font-size: 1.2rem;
+            }
+            
+            .emoji {
+                font-size: 1.2rem;
+            }
+            
+            .logo p {
+                font-size: 0.85rem;
+            }
+            
+            .login-form h2 {
+                font-size: 1.2rem;
+            }
+        }
+        
+        /* 
+        DISPOSITIVOS COM TELAS MUITO ALTAS E LARGURAS PEQUENAS
+        Ajusta a altura da seção da imagem
+        */
+        @media (max-height: 700px) and (max-width: 768px) {
+            .right-section {
+                height: 30vh; /* Reduz a altura da imagem */
+            }
+            
+            .left-section {
+                padding-top: 1rem; /* Reduz o padding superior */
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 
+    ESTRUTURA PRINCIPAL DA PÁGINA
+    Container divide a tela em duas seções: formulário e imagem
+    -->
+    <div class="container">
+        <!-- SEÇÃO ESQUERDA - FORMULÁRIO DE LOGIN -->
+        <div class="left-section">
+            <div class="login-form-container">
+                <div class="logo">
+                    <!-- Título com emoji e texto com gradiente -->
+                    <h1><span class="emoji">🎹</span> <span class="gradient-text">De Tecla em Tecla</span></h1>
+                    <p>Minicurso de teclado do absoluto zero</p>
+                </div>
+                
+                <!-- FORMULÁRIO DE LOGIN -->
+                <form class="login-form" id="loginForm">
+                    <h2>Área do Aluno</h2>
+                    
+                    <!-- GRUPO DO CAMPO E-MAIL -->
+                    <div class="form-group" id="emailGroup">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" name="email" placeholder="seu@email.com">
+                        <!-- Mensagem de erro - inicialmente oculta -->
+                        <div class="error-message" id="emailError">Por favor, insira um e-mail válido</div>
+                    </div>
+                    
+                    <!-- GRUPO DO CAMPO SENHA -->
+                    <div class="form-group" id="passwordGroup">
+                        <label for="password">Senha</label>
+                        <div class="password-container">
+                            <input type="password" id="password" name="password" placeholder="Sua senha">
+                            <button type="button" class="toggle-password" id="togglePassword">
+                                <span class="eye-icon">🔒</span>
+                            </button>
+                        </div>
+                        <!-- Mensagem de erro - inicialmente oculta -->
+                        <div class="error-message" id="passwordError">Por favor, insira sua senha</div>
+                    </div>
+                    
+                    <!-- CHECKBOX LEMBRAR-ME -->
+                    <div class="remember-me">
+                        <input type="checkbox" id="remember" name="remember">
+                        <label for="remember">Lembrar-me</label>
+                    </div>
+                    
+                    <!-- BOTÃO DE SUBMISSÃO DO FORMULÁRIO -->
+                    <button type="submit" class="login-button">Acessar Plataforma</button>
+                    
+                    <!-- LINKS ADICIONAIS -->
+                    <div class="form-links">
+                        <a href="#">Esqueci minha senha</a>
+                        <a href="#">Cadastrar nova conta</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- SEÇÃO DIREITA - IMAGEM DO PROFESSOR -->
+        <div class="right-section">
+            <!-- 
+            IMAGEM DO PROFESSOR
+            SUBSTITUA "img/eu.jpeg" PELO CAMINHO CORRETO DA SUA FOTO
+            -->
+            <img src="img/eu.jpeg" alt="Foto do professor" class="profile-photo">
+            
+        </div>
+    </div>
+    
+    <!-- 
+    JAVASCRIPT - VALIDAÇÃO E INTERATIVIDADE
+    -->
+    <script>
+        // =========================================================================
+        // CONFIGURAÇÃO DAS CREDENCIAIS VÁLIDAS
+        // =========================================================================
+        // Em um sistema real, isso viria de um banco de dados
+        const VALID_EMAIL = "aluno@deteclaemtecla.com";
+        const VALID_PASSWORD = "teclado123";
+        
+        // =========================================================================
+        // FUNCIONALIDADE DE MOSTRAR/OCULTAR SENHA
+        // =========================================================================
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = this.querySelector('.eye-icon');
+            
+            // Alterna entre tipo password e text
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.textContent = '👁️'; // Ícone de olho fechado/travado
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.textContent = '🔒'; // Ícone de olho aberto
+            }
+        });
+        
+        // =========================================================================
+        // VALIDAÇÃO DO FORMULÁRIO AO TENTAR ENVIAR
+        // =========================================================================
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            // Previne o envio padrão do formulário (que recarregaria a página)
+            e.preventDefault();
+            
+            // Obtém os valores dos campos
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            let isValid = true; // Flag para controlar se o formulário é válido
+            
+            // =========================================================================
+            // VALIDAÇÃO DO E-MAIL
+            // =========================================================================
+            const emailGroup = document.getElementById('emailGroup');
+            const emailError = document.getElementById('emailError');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Expressão regular para validar e-mail
+            
+            // Verifica se o e-mail está preenchido e tem formato válido
+            if (!email || !emailRegex.test(email)) {
+                emailGroup.classList.add('error');    // Adiciona classe de erro
+                emailGroup.classList.remove('success'); // Remove classe de sucesso
+                emailError.style.display = 'block';  // Mostra mensagem de erro
+                isValid = false; // Marca formulário como inválido
+            } else {
+                emailGroup.classList.remove('error');   // Remove classe de erro
+                emailGroup.classList.add('success');    // Adiciona classe de sucesso
+                emailError.style.display = 'none';     // Esconde mensagem de erro
+            }
+            
+            // =========================================================================
+            // VALIDAÇÃO DA SENHA
+            // =========================================================================
+            const passwordGroup = document.getElementById('passwordGroup');
+            const passwordError = document.getElementById('passwordError');
+            
+            // Verifica se a senha está preenchida
+            if (!password) {
+                passwordGroup.classList.add('error');
+                passwordGroup.classList.remove('success');
+                passwordError.style.display = 'block';
+                isValid = false;
+            } else {
+                passwordGroup.classList.remove('error');
+                passwordGroup.classList.add('success');
+                passwordError.style.display = 'none';
+            }
+            
+            // =========================================================================
+            // SE O FORMULÁRIO FOR VÁLIDO, VERIFICA AS CREDENCIAIS
+            // =========================================================================
+            if (isValid) {
+                const loginButton = document.querySelector('.login-button');
+                loginButton.textContent = 'Entrando...'; // Altera texto do botão
+                loginButton.disabled = true;             // Desabilita o botão
+                
+                // Simula uma requisição de login (em um sistema real, seria uma chamada AJAX)
+                setTimeout(() => {
+                    // Verifica se as credenciais correspondem às pré-definidas
+                    if (email === VALID_EMAIL && password === VALID_PASSWORD) {
+                        //alert('Login realizado com sucesso!');
+                        // Em um sistema real, redirecionaria para a área restrita
+                        window.location.href = 'mini_plataforma.html';
+                    } else {
+                        alert('E-mail ou senha incorretos. Tente novamente.');
+                        // Restaura o botão para estado original
+                        loginButton.textContent = 'Acessar Plataforma';
+                        loginButton.disabled = false;
+                    }
+                }, 1500); // Simula um delay de 1.5 segundos (como uma requisição real)
+            }
+        });
+        
+        // =========================================================================
+        // VALIDAÇÃO EM TEMPO REAL DO E-MAIL
+        // =========================================================================
+        document.getElementById('email').addEventListener('input', function() {
+            const email = this.value;
+            const emailGroup = document.getElementById('emailGroup');
+            const emailError = document.getElementById('emailError');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            // Aplica validação conforme o usuário digita
+            if (email && !emailRegex.test(email)) {
+                emailGroup.classList.add('error');
+                emailGroup.classList.remove('success');
+                emailError.style.display = 'block';
+            } else if (email) {
+                emailGroup.classList.remove('error');
+                emailGroup.classList.add('success');
+                emailError.style.display = 'none';
+            } else {
+                // Se o campo estiver vazio, remove ambos os estados
+                emailGroup.classList.remove('error');
+                emailGroup.classList.remove('success');
+                emailError.style.display = 'none';
+            }
+        });
+        
+        // =========================================================================
+        // VALIDAÇÃO EM TEMPO REAL DA SENHA
+        // =========================================================================
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const passwordGroup = document.getElementById('passwordGroup');
+            const passwordError = document.getElementById('passwordError');
+            
+            // Aplica validação conforme o usuário digita
+            if (!password) {
+                passwordGroup.classList.add('error');
+                passwordGroup.classList.remove('success');
+                passwordError.style.display = 'block';
+            } else {
+                passwordGroup.classList.remove('error');
+                passwordGroup.classList.add('success');
+                passwordError.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

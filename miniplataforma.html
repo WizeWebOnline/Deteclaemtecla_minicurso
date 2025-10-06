@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>De Tecla em Tecla</title>
+  <style>
+    /* Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* ======== MENU SUPERIOR ======== */
+    .menu-superior {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 40px;
+      background-color: rgba(0, 0, 0, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 1000;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      padding: 0 15px;
+    }
+
+    .menu-superior .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 60%;
+    }
+
+    .menu-superior .logo-img {
+      height: 25px;
+      width: auto;
+      border-radius: 15px;
+    }
+
+    .menu-superior h1 {
+      color: white;
+      font-size: 1.2rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .menu-superior h1 .azul {
+      color: #4c9affee;
+    }
+
+    .mobile-menu-toggle,
+    .btn-sair {
+      color: white;
+      text-decoration: none;
+      padding: 5px 10px;
+      font-size: 1rem;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 4px;
+      background: none;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .mobile-menu-toggle:hover {
+      color: #87e2ee;
+      background-color: rgba(255,255,255,0.1);
+    }
+
+    .btn-sair:hover {
+      color: #ff6b6b;
+      background-color: rgba(255,255,255,0.1);
+    }
+
+    .menu-direita {
+      display: flex;
+      align-items: center;
+    }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      background-color: #000000ef;
+      color: #333;
+      padding-top: 40px;
+    }
+
+    /* ======== BARRA LATERAL ======== */
+    aside {
+      width: 280px;
+      background-color: #1b1b1b;
+      color: #fff;
+      height: 100vh;
+      position: fixed;
+      overflow-y: auto;
+      padding: 0 0 40px;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+      z-index: 100;
+    }
+
+    aside::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    aside::-webkit-scrollbar-thumb {
+      background: #4c9aff;
+      border-radius: 3px;
+    }
+
+    /* Cabeçalho da barra lateral */
+    .logo {
+      text-align: center;
+      padding: 25px 15px 20px;
+      background: linear-gradient(135deg, #111, #202020);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .logo h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #4c9aff;
+    }
+
+    .logo h4 {
+      font-size: 0.85rem;
+      color: #ccc;
+      margin-top: 6px;
+    }
+
+    /* Títulos de seção */
+    .topics-list h4 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #9bc4ff;
+      padding: 10px 20px 5px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .topics-list h4::before {
+      content: "📘";
+      font-size: 1rem;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin: 10px 0;
+    }
+
+    /* Itens de tópico */
+    .topics-list {
+      list-style: none;
+      margin-top: 10px;
+    }
+
+    .topic-item {
+      padding: 12px 20px;
+      cursor: pointer;
+      position: relative;
+      transition: background-color 0.3s, transform 0.1s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .topic-item:hover {
+      background-color: rgba(76,154,255,0.1);
+    }
+
+    .topic-item.active {
+      background: linear-gradient(90deg, #4c9aff 3px, rgba(76,154,255,0.15) 3px);
+      border-left: 3px solid #4c9aff;
+      color: #fff;
+    }
+
+    .topic-item.active::after {
+      content: "▶";
+      position: absolute;
+      right: 15px;
+      color: #4c9aff;
+      font-size: 0.8rem;
+    }
+
+    .topic-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #fff;
+    }
+
+    .topic-subtitle {
+      font-size: 0.8rem;
+      color: #b3b3b3;
+    }
+
+    /* ======== CONTEÚDO PRINCIPAL ======== */
+    main {
+      flex: 1;
+      margin-left: 280px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .video-container {
+      width: 100%;
+      max-width: 900px;
+      margin-bottom: 30px;
+      background-color: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .video-info {
+      padding: 20px;
+    }
+
+    .video-info h2 {
+      margin-bottom: 10px;
+      color: #2c3e50;
+    }
+
+    .video-info p {
+      color: #7f8c8d;
+      line-height: 1.5;
+    }
+
+    /* ======== MENU MOBILE ======== */
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+
+      aside {
+        width: 100%;
+        position: fixed;
+        max-height: 80vh;
+        top: 50px;
+        left: 0;
+        transform: translateY(-100%);
+        transition: transform 0.3s ease;
+        z-index: 150;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      }
+
+      aside.menu-open { transform: translateY(0); }
+
+      main {
+        margin-left: 0;
+        padding: 70px 15px 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="menu-superior">
+    <div class="logo-container">
+      <img src="img/logo.jpeg" alt="Logo WizeWeb" class="logo-img">
+      <h1>Wize<span class="azul">Web</span>Class</h1>
+    </div>
+    <div class="menu-direita">
+      <button class="mobile-menu-toggle" id="menuToggle">☰</button>
+      <button class="btn-sair" id="btnSair">Sair</button>
+    </div>
+  </nav>
+
+  <aside id="sidebar">
+    <div class="logo">
+      <h1>🎹 De Tecla em Tecla</h1>
+      <h4>Mini Curso de Teclado para Iniciantes</h4>
+    </div>
+
+    <ul class="topics-list">
+      <h4>Materiais</h4>
+      <li class="topic-item active" data-title="Apostila e Plano de Estudo" data-description="Apostila Básica e Roteiro de Estudos.">
+        <div class="topic-title">📄 Apostila e Materiais de Apoio</div>
+      </li>
+      <hr>
+
+      <h4>Módulo Único</h4>
+      <li class="topic-item" data-video="https://www.youtube.com/embed/QEuVMkRTF18?si=7K4gFMioTxUAjX24" data-title="Apresentação do Teclado" data-description="Nesta aula introdutória, você conhecerá o instrumento, os tipos de teclado e suas funções básicas.">
+        <div class="topic-title">🎬 Boas Vindas + Quebrando Crenças</div>
+        <div class="topic-subtitle">Apresentação do instrutor</div>
+      </li>
+      <hr>
+      <li class="topic-item" data-video="https://www.youtube.com/embed/g_F96_0SWLI?si=1WPK_liMdOxQSqbl" data-title="Postura e Técnica Inicial" data-description="Aprenda a postura correta e ergonomia.">
+        <div class="topic-title">🎵 Aula 01 - Conhecendo o Teclado</div>
+        <div class="topic-subtitle">Partes do teclado</div>
+      </li>
+      <li class="topic-item" data-video="https://www.youtube.com/embed/LRFDvEhlLz0?si=mdZs1BAyRJ8OLxdb" data-title="Notas Musicais" data-description="Localização das notas e oitavas.">
+        <div class="topic-title">🎼 Aula 02 - Notas Musicais e Exercícios</div>
+        <div class="topic-subtitle">O alfabeto musical</div>
+      </li>
+      <li class="topic-item" data-video="https://www.youtube.com/embed/wsQYTH1ZVis?si=4BdOzGCDcjLbks4_" data-title="Primeiras Escalas" data-description="Aprenda a tocar a escala de Dó Maior.">
+        <div class="topic-title">🎶 Aula 03 - Conceitos Fundamentais</div>
+        <div class="topic-subtitle">Harmonia, Melodia e Ritmo</div>
+      </li>
+      <li class="topic-item" data-video="https://www.youtube.com/embed/dQw4w9WgXcQ" data-title="Cifras e Acordes" data-description="O que são cifras e como aplicá-las.">
+        <div class="topic-title">🎹 Aula 04 - Cifras e Acordes</div>
+        <div class="topic-subtitle">Conceitos iniciais</div>
+      </li>
+      <li class="topic-item" data-video="https://www.youtube.com/embed/dQw4w9WgXcQ" data-title="Mão Esquerda e Acompanhamento" data-description="Como usar a mão esquerda para acompanhar.">
+        <div class="topic-title">🖐 Aula 05 - Mão Esquerda</div>
+        <div class="topic-subtitle">Música - Borboletinha</div>
+      </li>
+      <li class="topic-item" data-video="https://www.youtube.com/embed/dQw4w9WgXcQ" data-title="Evoluindo no Teclado" data-description="Como continuar progredindo.">
+        <div class="topic-title">🚀 Aula 06 - Evolução e Prática</div>
+        <div class="topic-subtitle">Recapitulação</div>
+      </li>
+      <li class="topic-item" data-video="https://www.youtube.com/embed/dQw4w9WgXcQ" data-title="Encerramento e Convite" data-description="Convite para o curso completo.">
+        <div class="topic-title">🏁 Aula 07 - Encerramento</div>
+        <div class="topic-subtitle">Próximos passos</div>
+      </li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="video-container">
+      <div class="video-wrapper">
+        <iframe src="https://www.youtube.com/embed/QEuVMkRTF18?si=7K4gFMioTxUAjX24" allowfullscreen></iframe>
+      </div>
+      <div class="video-info">
+        <h2>Apresentação do Teclado</h2>
+        <p>Nesta aula introdutória, você conhecerá o instrumento, os tipos de teclado e suas funções básicas, além de aprender a ligar, ajustar volume, sons e modos.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const topicItems = document.querySelectorAll('.topic-item');
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menuToggle');
+    const btnSair = document.getElementById('btnSair');
+
+    function changeVideo(videoUrl, title, description) {
+      const iframe = document.querySelector('.video-wrapper iframe');
+      iframe.src = videoUrl;
+      const videoTitle = document.querySelector('.video-info h2');
+      const videoDescription = document.querySelector('.video-info p');
+      videoTitle.textContent = title;
+      videoDescription.textContent = description;
+    }
+
+    topicItems.forEach(item => {
+      item.addEventListener('click', function() {
+        topicItems.forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+        const videoUrl = this.getAttribute('data-video');
+        const title = this.getAttribute('data-title');
+        const description = this.getAttribute('data-description');
+        changeVideo(videoUrl, title, description);
+        if (window.innerWidth <= 768) {
+          sidebar.classList.remove('menu-open');
+          menuToggle.textContent = '☰';
+        }
+      });
+    });
+
+    menuToggle.addEventListener('click', function() {
+      sidebar.classList.toggle('menu-open');
+      this.textContent = sidebar.classList.contains('menu-open') ? '✕ Fechar' : '☰';
+    });
+
+    document.addEventListener('click', function(event) {
+      if (window.innerWidth <= 768 &&
+          !sidebar.contains(event.target) &&
+          !menuToggle.contains(event.target) &&
+          sidebar.classList.contains('menu-open')) {
+        sidebar.classList.remove('menu-open');
+        menuToggle.textContent = '☰';
+      }
+    });
+
+    btnSair.addEventListener('click', function() {
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>
